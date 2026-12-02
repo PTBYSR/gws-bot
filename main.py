@@ -696,6 +696,21 @@ async def start_dummy_server():
 
 # â”€â”€â”€ Main Runner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async def main():
+    # Guard: Prevent Render from running duplicate Discord/MongoDB connections when VPS is primary
+    if (os.environ.get("RENDER") or os.environ.get("RENDER_SERVICE_ID")) and os.environ.get("ALLOW_RENDER", "").lower() not in ("true", "1", "yes"):
+        print("[*] Detected Render environment while VPS is primary host.")
+        print("[*] Skipping MongoDB and all Discord connections to prevent duplicate alerts.")
+        app = web.Application()
+        app.router.add_get('/', lambda r: web.Response(text="gws-bot disabled on Render (active on VPS)"))
+        app.router.add_get('/health', lambda r: web.json_response({"status": "disabled_on_render", "primary": "vps"}))
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, '0.0.0.0', PORT)
+        await site.start()
+        print(f"  [✓] Inert healthcheck running on port {PORT} (Discord/Mongo disabled on Render)")
+        while True:
+            await asyncio.sleep(3600)
+
     # 1. Connect to MongoDB
     await connect_mongo()
 
