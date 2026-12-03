@@ -267,56 +267,102 @@ def process_outbound_mentions(content: str, target_user_id: str, target_name: st
     regex = re.compile(rf"@({pattern_names})\b", re.IGNORECASE)
     return regex.sub(f"<@{target_user_id}>", content)
 
-# Debounce map to prevent Discord rate limits on channel reordering: channel_id -> last_bump_timestamp
+# Debounce map & lock to prevent Discord rate limits or position ties on channel reordering
 _LAST_BUMP_TIMESTAMPS = {}
+_BUMP_LOCK = asyncio.Lock()
 
 async def bump_channel_to_top(channel: discord.TextChannel, bump_category: bool = True):
     """
-    Ranks up both the channel to position 0 in its category, and the category
-    to position 0 at the top of the GWS Control server UI using Discord's bulk endpoint.
-    Includes a 10-second debounce per channel to protect against rate limits.
+    Ranks up the channel to position 0 in its category (and its category to position 0)
+    while sequentially re-indexing sibling channels and categories by last_message_id desc
+    so Discord never creates pos=0 ties.
     """
     if not channel or not isinstance(channel, discord.TextChannel):
         return
 
     now = time.time()
     last_bump = _LAST_BUMP_TIMESTAMPS.get(channel.id, 0)
-    if now - last_bump < 10:
+    if now - last_bump < 4:
         return
 
     _LAST_BUMP_TIMESTAMPS[channel.id] = now
 
-    try:
-        category_id = channel.category_id or (channel.category.id if channel.category else None)
-        hub_token = os.environ.get("DISCORD_TOKEN", "")
-        if not hub_token:
-            return
+    async with _BUMP_LOCK:
+        try:
+            category_id = channel.category_id or (channel.category.id if channel.category else None)
+            hub_token = os.environ.get("DISCORD_TOKEN", "")
+            if not hub_token:
+                return
 
-        headers = {
-            "Authorization": hub_token,
-            "User-Agent": "Mozilla/5.0",
-            "Content-Type": "application/json"
-        }
-        
-        payload = []
-        if bump_category and category_id:
-            payload.append({"id": str(category_id), "position": 0})
-        payload.append({
-            "id": str(channel.id),
-            "position": 0,
-            **({"parent_id": str(category_id)} if category_id else {})
-        })
+            headers = {
+                "Authorization": hub_token,
+                "User-Agent": "Mozilla/5.0",
+                "Content-Type": "application/json"
+            }
 
-        url = f"https://discord.com/api/v9/guilds/{HUB_SERVER_ID}/channels"
-        async with aiohttp.ClientSession(headers=headers) as session:
-            async with session.patch(url, json=payload) as resp:
-                if resp.status in (200, 204):
-                    print(f"  [↑] Ranked up #{channel.name} and category to TOP of UI!")
+            url = f"https://discord.com/api/v9/guilds/{HUB_SERVER_ID}/channels"
+            async with aiohttp.ClientSession(headers=headers) as session:
+                async with session.get(url) as get_resp:
+                    if get_resp.status != 200:
+                        err_txt = await get_resp.text()
+                        print(f"  [!] Channel fetch for rank-up returned HTTP {get_resp.status}: {err_txt[:100]}")
+                        return
+                    all_channels = await get_resp.json()
+
+                target_cid = str(channel.id)
+                target_cat_id = str(category_id) if category_id else None
+
+                def last_sf(c):
+                    return int(c.get("last_message_id") or c["id"])
+
+                cats = [c for c in all_channels if c.get("type") == 4]
+                texts = [c for c in all_channels if c.get("type") == 0]
+
+                payload = []
+
+                # 1. Re-index sibling text channels in the target category (bumped channel -> 0, others by last_sf desc)
+                if target_cat_id:
+                    siblings = [c for c in texts if str(c.get("parent_id")) == target_cat_id]
                 else:
-                    err_txt = await resp.text()
-                    print(f"  [!] Channel rank-up returned HTTP {resp.status}: {err_txt[:100]}")
-    except Exception as e:
-        print(f"  [!] Failed to rank up #{channel.name} to top: {e}")
+                    siblings = [c for c in texts if not c.get("parent_id")]
+
+                siblings_sorted = sorted(
+                    siblings,
+                    key=lambda c: (1 if str(c["id"]) == target_cid else 0, last_sf(c)),
+                    reverse=True
+                )
+                for pos, ch in enumerate(siblings_sorted):
+                    entry = {"id": str(ch["id"]), "position": pos}
+                    if target_cat_id:
+                        entry["parent_id"] = target_cat_id
+                    payload.append(entry)
+
+                # 2. Re-index all categories (bumped category -> 0, others by newest child last_message_id desc)
+                if bump_category and target_cat_id and cats:
+                    cat_max = {}
+                    for ch in texts:
+                        pid = str(ch.get("parent_id") or "")
+                        if pid:
+                            sf = last_sf(ch)
+                            if sf > cat_max.get(pid, 0):
+                                cat_max[pid] = sf
+
+                    cats_sorted = sorted(
+                        cats,
+                        key=lambda c: (1 if str(c["id"]) == target_cat_id else 0, cat_max.get(str(c["id"]), int(c["id"]))),
+                        reverse=True
+                    )
+                    for pos, cat in enumerate(cats_sorted):
+                        payload.append({"id": str(cat["id"]), "position": pos})
+
+                async with session.patch(url, json=payload) as resp:
+                    if resp.status in (200, 204):
+                        print(f"  [↑] Ranked up #{channel.name} and category to TOP of UI (last-texted order)!")
+                    else:
+                        err_txt = await resp.text()
+                        print(f"  [!] Channel rank-up returned HTTP {resp.status}: {err_txt[:100]}")
+        except Exception as e:
+            print(f"  [!] Failed to rank up #{channel.name} to top: {e}")
 
 async def get_or_create_relay_channel(hub_client, sender_label: str, sender_token: str, target_user, origin_server_name: str = "Unknown"):
     """
