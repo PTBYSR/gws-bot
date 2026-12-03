@@ -332,10 +332,7 @@ async def bump_channel_to_top(channel: discord.TextChannel, bump_category: bool 
                     reverse=True
                 )
                 for pos, ch in enumerate(siblings_sorted):
-                    entry = {"id": str(ch["id"]), "position": pos}
-                    if target_cat_id:
-                        entry["parent_id"] = target_cat_id
-                    payload.append(entry)
+                    payload.append({"id": str(ch["id"]), "position": pos})
 
                 # 2. Re-index all categories (bumped category -> 0, others by newest child last_message_id desc)
                 if bump_category and target_cat_id and cats:
