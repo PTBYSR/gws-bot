@@ -39,8 +39,8 @@ def _dec(v: str) -> str:
 BATCH_1_SERVERS = {
     "820056640417038356": {
         "server_name": "Due Diligence",
-        "sender_token": _dec("TVRNeU16UXlOakF3TWpFd05USTNNRFF3TXcuR2lRR1JXLm9WTU8wamhqSVF4MmFOOXhwMUFMY1JTV29vLXo1RXN2RURCVVpr"),
-        "sender_label": "talon.1977._",
+        "sender_token": _dec("Tnpjd01EazFNekEyTXpVNU9ETXlOVGMyLkdCYXE1Ni5icEswMFlXTFQwUnU4eE9KT1g0OG9zbXNtWHh6R0RoSjBMX1hobw=="),
+        "sender_label": "milehighstockguy.",
         "enabled": True,
         "delay_seconds": 35.0,
     },

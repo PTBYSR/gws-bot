@@ -60,13 +60,13 @@ FLEET_INVENTORY = [
         "default_token": _dec("TVRJME9ESTBNelkwTURJMk1qZzFOamMyTlEuR0ZwUHZFLnZfLWNOZXBzMzZHNnFVVzJRNnlDZzM3ZVN4RzhLblNDbHJfNWcw")
     },
     {
-        "account": "talon.1977._",
-        "email": "pasetechnologies@gmail.com",
+        "account": "milehighstockguy.",
+        "email": "pase.technologie.s@gmail.com",
         "assigned_server": "Due Diligence",
         "guild_id": "820056640417038356",
         "batch": "Batch 1",
         "role": "Automated Account Listener",
-        "default_token": _dec("TVRNeU16UXlOakF3TWpFd05USTNNRFF3TXcuR2lRR1JXLm9WTU8wamhqSVF4MmFOOXhwMUFMY1JTV29vLXo1RXN2RURCVVpr")
+        "default_token": _dec("Tnpjd01EazFNekEyTXpVNU9ETXlOVGMyLkdCYXE1Ni5icEswMFlXTFQwUnU4eE9KT1g0OG9zbXNtWHh6R0RoSjBMX1hobw==")
     },
     {
         "account": "horizon.trading.",

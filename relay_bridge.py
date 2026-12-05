@@ -381,7 +381,7 @@ async def get_or_create_relay_channel(hub_client, sender_label: str, sender_toke
     target_name = target_user.name if hasattr(target_user, 'name') else "prospect"
     key = f"{sender_label}:{target_id_str}"
 
-    # Auto-resolve origin server name if Unknown
+    # Auto-resolve origin server name if Unknown (active config + archived_bank)
     if origin_server_name == "Unknown":
         try:
             from auto_friend_config import AUTO_FRIEND_SERVERS
@@ -389,6 +389,18 @@ async def get_or_create_relay_channel(hub_client, sender_label: str, sender_toke
                 if cfg.get("sender_label") == sender_label or cfg.get("sender_token") == sender_token:
                     origin_server_name = cfg.get("server_name", "Unknown")
                     break
+        except Exception:
+            pass
+    if origin_server_name == "Unknown":
+        try:
+            inv_path = os.path.join(os.path.dirname(__file__), "accounts_inventory.json")
+            if os.path.exists(inv_path):
+                with open(inv_path, "r", encoding="utf-8") as f:
+                    inv = json.load(f)
+                for a in inv.get("archived_bank", []):
+                    if a.get("account") == sender_label or a.get("token") == sender_token:
+                        origin_server_name = a.get("previous_server") or a.get("assigned_server") or "Unknown"
+                        break
         except Exception:
             pass
 

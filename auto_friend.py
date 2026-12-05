@@ -118,6 +118,20 @@ async def notify_friend_accepted(sender_label: str, friend_user, sender_token: s
     except Exception:
         pass
 
+    if origin_name == "Unknown":
+        try:
+            inv_path = os.path.join(os.path.dirname(__file__), "accounts_inventory.json")
+            if os.path.exists(inv_path):
+                with open(inv_path, "r", encoding="utf-8") as f:
+                    inv = json.load(f)
+                for a in inv.get("archived_bank", []):
+                    if a.get("account") == sender_label or a.get("token") == sender_token:
+                        origin_name = a.get("previous_server") or a.get("assigned_server") or "Unknown"
+                        origin_gid = str(a.get("guild_id") or "") or origin_gid
+                        break
+        except Exception:
+            pass
+
     # Log to persistent audit log
     try:
         log_dir = os.path.join(os.path.dirname(__file__), "logs")
@@ -422,7 +436,7 @@ async def run_welcome_drip_sequence(
         except Exception:
             pass
 
-async def start_sender_gateway_client(token: str, label: str):
+async def start_sender_gateway_client(token: str, label: str, passive_only: bool = False):
     """
     Connect a sender account to Discord Gateway in the background (Solution B).
     Maintains active heartbeat and session ID to simulate real browser presence.
@@ -436,7 +450,8 @@ async def start_sender_gateway_client(token: str, label: str):
 
     @client.event
     async def on_ready():
-        print(f"  [+] Auto-Friend Sender Online via Gateway: {client.user} ({label})")
+        mode_tag = "Archived Passive Relay" if passive_only else "Auto-Friend Sender"
+        print(f"  [+] {mode_tag} Online via Gateway: {client.user} ({label})")
         print(f"      ↳ Gateway Latency: {round(client.latency * 1000)}ms | Ready for instant requests")
         # Log initial outgoing pending count
         outgoing = [r for r in client.relationships if r.type == discord.RelationshipType.outgoing_request]
@@ -520,6 +535,8 @@ async def start_sender_gateway_client(token: str, label: str):
     @client.event
     async def on_member_join(member):
         """Allows sender/listener account to detect joins directly on the servers it belongs to."""
+        if passive_only:
+            return
         guild_id = str(member.guild.id)
         if guild_id not in AUTO_FRIEND_SERVERS or not AUTO_FRIEND_SERVERS[guild_id].get("enabled"):
             return
@@ -550,8 +567,25 @@ async def init_all_sender_clients():
             token = cfg.get("sender_token")
             label = cfg.get("sender_label", "Sender")
             if token and token not in SENDER_CLIENTS:
-                task = asyncio.create_task(start_sender_gateway_client(token, label))
+                task = asyncio.create_task(start_sender_gateway_client(token, label, passive_only=False))
                 SENDER_CLIENT_TASKS.append(task)
+                await asyncio.sleep(0.5)
+
+    # Also keep archived/removed listeners connected passively so pending friend accepts & DMs still relay to GWS Control
+    try:
+        inv_path = os.path.join(os.path.dirname(__file__), "accounts_inventory.json")
+        if os.path.exists(inv_path):
+            with open(inv_path, "r", encoding="utf-8") as f:
+                inv = json.load(f)
+            for arch in inv.get("archived_bank", []):
+                token = (arch.get("token") or "").strip()
+                label = arch.get("account", "Archived")
+                if token and token not in SENDER_CLIENTS:
+                    task = asyncio.create_task(start_sender_gateway_client(token, label, passive_only=True))
+                    SENDER_CLIENT_TASKS.append(task)
+                    await asyncio.sleep(0.5)
+    except Exception as e:
+        print(f"  [!] Note: Could not load archived listeners from accounts_inventory.json: {e}")
 
 async def send_auto_friend_request(target_user_id: str, target_username: str, guild_id: str, guild_name: str) -> dict:
     """
