@@ -123,13 +123,13 @@ FLEET_INVENTORY = [
         "default_token": _dec("TVRVMk16SXdOVEkyT1RJek1EUTFOamt4TXcuR0t3bDhhLjZ1ZGQ5Z2dBVFpkeFpuU3pBWFRRLUJYX2pfaFNoZ1I4b0FNcFZB")
     },
     {
-        "account": "seanlala._",
-        "email": "samuelbankz2144@gmail.com",
+        "account": "_.seanlala.",
+        "email": "pase.technologi.es@gmail.com",
         "assigned_server": "Mylol Trading Community",
         "guild_id": "828801846277308426",
         "batch": "Batch 2",
         "role": "Automated Account Listener",
-        "default_token": _dec("TVRVMk16WTNNelkwTURneE1qSTRNakEwT0EuR1owX3o1LlEzTEVaSDNaNEd5NnhyV1RDRXBERVlPeTdTLVhOVjE3b3ZuOHpV")
+        "default_token": _dec("TnpFeE5URXlPVEUwT0RBNE5EQTJNRFkyLkdndTVRbi5qU1pNLUV6dVc1clZqZE5OMlpSRnBEMVdVeDNDa0Y2SGIwZlYwTQ==")
     },
     {
         "account": "iam.vk7._",
