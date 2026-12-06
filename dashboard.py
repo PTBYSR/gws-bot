@@ -96,13 +96,13 @@ FLEET_INVENTORY = [
         "default_token": _dec("TVRVMk16WTJPVGN6TXpjd05EY3pNamM0TncuR19tWDd1LjI4MkhSSk1reDFDQ2RUNXMyWDlmdE5TWGZ3SmhIWXM4SzFhMzlZ")
     },
     {
-        "account": "shiny.wind.up.bird",
-        "email": "alvinmaduka@gmail.com",
+        "account": "meggymoon.",
+        "email": "pasetechn.ol.ogies@gmail.com",
         "assigned_server": "DeepFuckingValue",
         "guild_id": "804369780429291590",
         "batch": "Batch 2",
         "role": "Automated Account Listener",
-        "default_token": _dec("TVRVMk1qa3dPRGt4TmpZd09EWTJNelU1TlEuRzlfcEEwLnA1dEpDYl9zMTNxZVBuVG4zY2VNSlhJRGt0VmZkM0pEbmVuWFpv")
+        "default_token": _dec("TnpRMk9UazJOREl5T0RreU5UZzFNREF3LkdGN3pOYS5CR1BNazB5VjB3bjBiVjZUbmhPa0RyN283R0xXNzNnd0JNdXFTSQ==")
     },
     {
         "account": "cooliam___",

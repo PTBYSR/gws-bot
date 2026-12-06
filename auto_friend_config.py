@@ -72,8 +72,8 @@ BATCH_1_SERVERS = {
 BATCH_2_SERVERS = {
     "804369780429291590": {
         "server_name": "DeepFuckingValue",
-        "sender_token": _dec("TVRVMk1qa3dPRGt4TmpZd09EWTJNelU1TlEuRzlfcEEwLnA1dEpDYl9zMTNxZVBuVG4zY2VNSlhJRGt0VmZkM0pEbmVuWFpv"),
-        "sender_label": "shiny.wind.up.bird",
+        "sender_token": _dec("TnpRMk9UazJOREl5T0RreU5UZzFNREF3LkdGN3pOYS5CR1BNazB5VjB3bjBiVjZUbmhPa0RyN283R0xXNzNnd0JNdXFTSQ=="),
+        "sender_label": "meggymoon.",
         "enabled": True,
         "delay_seconds": 45.0,
     },
