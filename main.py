@@ -468,6 +468,14 @@ async def on_ready():
     # Start heartbeat loop in the background
     asyncio.create_task(heartbeat_loop())
 
+    # Start daily admin profit screenshot fallback loop
+    if LOG_TARGET_USER_ID:
+        try:
+            from profit_screenshot_listener import daily_profit_screenshot_loop
+            asyncio.create_task(daily_profit_screenshot_loop(client, db, LOG_TARGET_USER_ID))
+        except Exception as pe:
+            print(f"  [!] Could not start daily profit screenshot loop: {pe}")
+
     print("  Listening for new members...\n")
 
 @client.event
@@ -577,6 +585,14 @@ async def on_message(message):
             return
     except Exception as e:
         print(f"  [!] Relay outbound error: {e}")
+
+    # Daily Admin Profit Screenshot Listener (forwards at least 1 win screenshot + text/day to lucyliu___)
+    try:
+        from profit_screenshot_listener import handle_live_profit_message
+        if await handle_live_profit_message(message, client, db, LOG_TARGET_USER_ID):
+            return
+    except Exception as e:
+        print(f"  [!] Profit screenshot listener error: {e}")
 
     if not is_test_cmd and LOG_TARGET_USER_ID and str(message.author.id) != str(LOG_TARGET_USER_ID):
         return
