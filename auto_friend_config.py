@@ -76,6 +76,7 @@ BATCH_2_SERVERS = {
         "sender_label": "meggymoon.",
         "enabled": True,
         "delay_seconds": 45.0,
+        "notes": "king_arthur0001 banned; still receiving join alerts — adding manually",
     },
 
     "1330889066425749576": {
@@ -115,7 +116,7 @@ BATCH_2_SERVERS = {
     },
     "740745436461269063": {
         "server_name": "Stock Dads™",
-        "sender_token": _dec("TVRNeU16UXlOakF3TWpFd05USTNNRFF3TXcuR2lRR1JXLm9WTU8wamhqSVF4MmFOOXhwMUFMY1JTV29vLXo1RXN2RURCVVpr"),
+        "sender_token": _dec("TVRNeU16UXlOakF3TWpFd05USTNNRFF3TXcuR3lDNG9nLnVxRGotclNlV2laS2RGR3lsUDNvUGNuNV9LdmhXYzZfOFdxOHh3"),
         "sender_label": "zach.kc",
         "enabled": True,
         "delay_seconds": 15.0,

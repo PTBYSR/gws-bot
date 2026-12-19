@@ -98,10 +98,10 @@ FLEET_INVENTORY = [
     {
         "account": "meggymoon.",
         "email": "pasetechn.ol.ogies@gmail.com",
-        "assigned_server": "DeepFuckingValue",
+        "assigned_server": "DeepFuckingValue (king_arthur0001 banned — manual add)",
         "guild_id": "804369780429291590",
         "batch": "Batch 2",
-        "role": "Automated Account Listener",
+        "role": "Automated Account Listener (Manual Add — king_arthur0001 banned)",
         "default_token": _dec("TnpRMk9UazJOREl5T0RreU5UZzFNREF3LkdGN3pOYS5CR1BNazB5VjB3bjBiVjZUbmhPa0RyN283R0xXNzNnd0JNdXFTSQ==")
     },
     {
@@ -174,7 +174,7 @@ FLEET_INVENTORY = [
         "guild_id": "740745436461269063",
         "batch": "Batch 2",
         "role": "Automated Account Listener",
-        "default_token": _dec("TVRNeU16UXlOakF3TWpFd05USTNNRFF3TXcuR2lRR1JXLm9WTU8wamhqSVF4MmFOOXhwMUFMY1JTV29vLXo1RXN2RURCVVpr")
+        "default_token": _dec("TVRNeU16UXlOakF3TWpFd05USTNNRFF3TXcuR3lDNG9nLnVxRGotclNlV2laS2RGR3lsUDNvUGNuNV9LdmhXYzZfOFdxOHh3")
     }
 ]
 
