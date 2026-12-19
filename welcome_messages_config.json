@@ -8,14 +8,14 @@
       "type": "text",
       "typing_seconds": 3,
       "delay_after_seconds": 5,
-      "message": "Hello, welcome to {server}, how are you doing?"
+      "message": "Hey welcome to {server} I'll send you a quick guide on how to lock your DMs so you don't get spammed to protect our community."
     },
     {
       "step": 2,
       "type": "text",
       "typing_seconds": 20,
       "delay_after_seconds": 2,
-      "message": "Before we continue, for security reasons and to protect our community from unwanted interactions, I recommend blocking impersonators from sending you DMs. Due to the recent increase in spam messages and unwanted invite links, I'll send you a guide on how to do so, i hope that'll be find by you?"
+      "message": "If you wanna lock your DMs on Discord, go to Settings → Content & Social → Social Permissions, select All Servers, then turn off Direct Messages and all the Friend Requests options. That way random people can't DM or send you friend requests."
     },
     {
       "step": 3,

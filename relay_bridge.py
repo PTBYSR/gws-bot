@@ -46,6 +46,8 @@ def is_automated_welcome_message(content: str) -> bool:
         "before we continue,  for security reasons",
         "before we continue, for security reasons",
         "protect our community from unwanted actions",
+        "quick guide on how to lock your dms",
+        "content & social",
         "turn of the highlighted icons",
         "turn off the highlighted icons"
     ]
