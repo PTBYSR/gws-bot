@@ -113,6 +113,13 @@ BATCH_2_SERVERS = {
         "enabled": True,
         "delay_seconds": 6.0,
     },
+    "740745436461269063": {
+        "server_name": "Stock Dads™",
+        "sender_token": _dec("TVRNeU16UXlOakF3TWpFd05USTNNRFF3TXcuR2lRR1JXLm9WTU8wamhqSVF4MmFOOXhwMUFMY1JTV29vLXo1RXN2RURCVVpr"),
+        "sender_label": "zach.kc",
+        "enabled": True,
+        "delay_seconds": 15.0,
+    },
 }
 
 # ── Dynamic Batch Selector ──

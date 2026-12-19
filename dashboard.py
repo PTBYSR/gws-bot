@@ -166,6 +166,15 @@ FLEET_INVENTORY = [
         "batch": "Manual Add",
         "role": "⚡ Fast Operator Manual Add",
         "default_token": _dec("TVRVMk16RTVPRFF5TVRFek1UVTVOVGt4TncuR0Fmc2RYLllCclBxWlB6TXYyclBsdDJSQmd2ZWxuSGVKMWphVDdONTRsQ3N3")
+    },
+    {
+        "account": "zach.kc",
+        "email": "pasetechnologies@gmail.com",
+        "assigned_server": "Stock Dads™",
+        "guild_id": "740745436461269063",
+        "batch": "Batch 2",
+        "role": "Automated Account Listener",
+        "default_token": _dec("TVRNeU16UXlOakF3TWpFd05USTNNRFF3TXcuR2lRR1JXLm9WTU8wamhqSVF4MmFOOXhwMUFMY1JTV29vLXo1RXN2RURCVVpr")
     }
 ]
 
