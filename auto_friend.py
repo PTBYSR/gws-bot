@@ -55,9 +55,7 @@ async def send_join_alert_dm(member, username_clean: str, listener_client, log_t
             elif is_juicy:
                 dm_message = f"🍊🔥 **[JUICY TRADEZ]** 🆕 `{username_clean}` just dropped in!"
             else:
-                mcount = getattr(member.guild, "member_count", None)
-                count_str = f" (#{mcount:,})" if mcount else ""
-                dm_message = f"🚨 New Server Member! @{username_clean} joined {member.guild.name}{count_str}"
+                dm_message = f"📥 `{username_clean}` • {member.guild.name}"
             await target_user.send(dm_message)
             if is_horizon:
                 try:
