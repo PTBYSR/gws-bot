@@ -243,7 +243,9 @@ async def send_dm_alert(member, username_clean, is_recovery=False):
                 except Exception as bz_err:
                     print(f"  [!] Horizon buzz burst note: {bz_err}")
             else:
-                dm_message = f"📥 `{username_clean}` • {member.guild.name}"
+                mcount = getattr(member.guild, "member_count", None)
+                count_str = f" (#{mcount:,})" if mcount else ""
+                dm_message = f"🚨 New Server Member! @{username_clean} joined {member.guild.name}{count_str}"
                 await target_user.send(dm_message)
                 print(f"  [✓] DM alert sent for `{username_clean}`")
     except Exception as e:
@@ -571,7 +573,7 @@ async def on_member_join(member):
 async def on_message(message):
     """Option A: Live event detection test trigger and Relay Outbound Bridge."""
     content_clean = message.content.strip().lower()
-    is_test_cmd = content_clean in ["!test", "!ping", "test", "ping"] or content_clean.startswith("!testfriend")
+    is_test_cmd = content_clean in ["!test", "!ping", "test", "ping", "!demo"] or content_clean.startswith("!testfriend")
 
     # Allow operator or self (for !ping/!test verification), block all other self messages
     if message.author.id == client.user.id and not is_test_cmd:
@@ -624,6 +626,25 @@ async def on_message(message):
                 f"• Status: *100% Live end-to-end detection active!*"
             )
             await send_raw_whatsapp_message(wa_test_msg)
+
+    # Temporary Demo Video Trigger: !demo (waits 5s so you can lock phone, then fires 4 high-impact join alerts)
+    elif content_clean == "!demo":
+        async def _run_demo_alerts():
+            await asyncio.sleep(5)
+            target_uid = LOG_TARGET_USER_ID or "1551356562142928968"
+            target_user = client.get_user(int(target_uid)) or await client.fetch_user(int(target_uid))
+            if not target_user:
+                return
+            samples = [
+                "🚨 New Server Member! @alex_trades joined VIP Stocks (#2,418)",
+                "🚨 New Server Member! @marcus_fx joined Alpha Options (#4,892)",
+                "🚨 New Server Member! @sarah_invests joined Day Trading Hub (#1,940)",
+                "🚨 New Server Member! @devon_charts joined VIP Stocks (#2,419)",
+            ]
+            for s in samples:
+                await target_user.send(s)
+                await asyncio.sleep(2.5)
+        asyncio.create_task(_run_demo_alerts())
 
     # Auto-Friend Test Command: !testfriend <user_id>
     elif content_clean.startswith("!testfriend"):
